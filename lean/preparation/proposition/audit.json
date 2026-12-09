@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The two parties have two-dimensional shared subsystems and both settings and outcomes are present. Angle restrictions appear in the final proposition.",
+      "clause": "bell-input-and-binary-family",
+      "conclusion": "The definitions fix precisely the family data to be used at both angles. Each branch belongs to the binary setting and binary outcome family of Eq. (11).",
+      "definitions": "QubitMatrix is the complex matrix algebra on Fin 2. bellCoefficients has ones only on the diagonal, bellVector divides by Real.sqrt 2, and bellDensity is its conjugated outer product.",
+      "dependencies": "Uses Mathlib complex matrices, finite products, real square root and the preceding complex matrix map abbreviation.",
+      "hypotheses": "Alice and Bob share the normalized two-qubit Bell state. The input and retained output are qubits. The later Assemblage type takes two Fin 2 indices.",
+      "nonvacuity": "The two nonzero Bell-vector entries have squared absolute value one half, so the state is normalized. Fin 2 has both required indices.",
+      "quantifiers": "The source fixes a and x to two values for every member of the family, with real angles in (0, π/2] in the final target.",
+      "scope_and_credit": "Zjawin, Schmid, Hoban and Sainz, §2.3.1 of arXiv:2209.10177v3, p. 10, define this family before Conjecture 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The construction is defined at zero but the claim excludes zero and includes π/2. The defining trigonometric identity holds for every real angle.",
+      "clause": "controlled-y-rotation",
+      "conclusion": "The gate is the Kronecker product of Alice identity and controlled 1 (rotationY θ), with the joint basis reindexed to A × (B × input), giving the frozen Gθ.",
+      "definitions": "rotationY uses cosine and sine of θ/2 in planeConformalMatrix. The earlier controlled definition reindexes two blocks by Prod.swap, putting identity on control zero and the given rotation on control one.",
+      "dependencies": "Uses controlled, Matrix.planeConformalMatrix, Matrix.kronecker and product reindexing, all locally defined or provided by Mathlib.",
+      "hypotheses": "The control is B while the gate acts on Bob’s input and leaves Alice unchanged. Equation (10) fixes the negative upper-right sine and positive lower-left sine.",
+      "nonvacuity": "Real.cos_sq_add_sin_sq establishes the nonzero conformal-matrix parameter and the specified matrix exists at every allowed angle.",
+      "quantifiers": "An arbitrary real θ defines the rotation, with both angles independently restricted to the source interval in the final quantified claim.",
+      "scope_and_credit": "Equation (10) on p. 10 specifies the controlled y rotation. The x and z rotation families on p. 11 have independent scope.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both Pauli settings and both outcome signs are covered by Fin 2. The map_add and map_smul fields certify linearity on all matrix inputs.",
+      "clause": "measurements-and-branch-map",
+      "conclusion": "partialTraceLeft of the product of Alice’s measurement tensored with output identity and the B-reduced matrix implements the final trace over A as displayed under Eq. (11).",
+      "definitions": "chshAlice x a uses one half times identity plus the sign from a multiplying qubitZ at x=0 or qubitX at x=1. Earlier definitions give both Pauli matrices and both partial traces.",
+      "dependencies": "Uses bellDensity, controlled, rotationY, chshAlice, partialTraceRight and partialTraceLeft. The definitions precede assemblage in the frozen Lean source.",
+      "hypotheses": "The joint matrix is bellDensity tensor ρ. Evolution is gate times joint times gate conjugate transpose. Reindexing to (A × output) × B ensures partialTraceRight discards B.",
+      "nonvacuity": "The explicit Bell matrix, gate and Pauli projectors define all four branches, including at the allowed upper endpoint π/2.",
+      "quantifiers": "For every angle and both binary indices a,x, the branch is a linear map on every complex two-by-two input matrix.",
+      "scope_and_credit": "The ordered partial traces match the literal branch formula on p. 10 under Eq. (11). The scope is the original specified family.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty Λ fails sum p = 1. Singleton distributions, zero weights and deterministic choices are allowed.",
+      "clause": "shared-randomness",
+      "conclusion": "The distribution belongs to a single witness for the LOSR conversion satisfying all probability, causality, channel and branch-equality conditions.",
+      "definitions": "p l is the shared probability and the first two conjuncts require nonnegative weights with finite sum one, as the p(λ) of Eq. (5).",
+      "dependencies": "Uses real weights, Fintype Λ, Finset sums and the binary types for the classical indices.",
+      "hypotheses": "A finite classical common cause coordinates the local transformations, normalized uniformly over all inputs and Alice indices.",
+      "nonvacuity": "A singleton index with weight one gives an admissible distribution. The fixed refutation uses four shared values with weights one quarter.",
+      "quantifiers": "For each conversion, existentially choose finite Λ and p on Λ together with q on each shared value and all four binary indices.",
+      "scope_and_credit": "The first bullet following Eq. (5), p. 8, specifies the classical random variable coordinating the local transformations.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Both binary outcomes are included in the marginal and equality also holds for identical outcomes. Deterministic distributions and zero entries remain permitted.",
+      "clause": "causal-classical-processing",
+      "conclusion": "Alice can choose her old setting using the new setting and shared value, then process the observed outcome into her new outcome while preserving causal order.",
+      "definitions": "The order q l a′ x a x′ matches the original conditional probability. Summing over a′ gives the old setting distribution independent of old outcome a.",
+      "dependencies": "The types Fin 2 and finite sums implement the required indices, nonnegativity, normalization and marginal equality.",
+      "hypotheses": "The nonnegative conditional weights sum to one over both new outcomes and old settings, and the equality of marginals expresses no retrocausation.",
+      "nonvacuity": "For example the deterministic choices x=0 and a′=0 satisfy probability normalization and marginal independence for every conditioning pair.",
+      "quantifiers": "For each l and conditioning pair a,x′, q is a distribution on a′,x. Marginal independence is quantified over l,x,x′,a₁,a₂.",
+      "scope_and_credit": "The second bullet after Eq. (5), p. 8, names the no-retrocausation condition. Appendix A.1 on p. 28 gives its deterministic comb decomposition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A trivial memory is permitted, and S may vary with the witness. The finite-memory dimension bound discussed in footnote 4 concerns sufficient implementations. The fixed refutation uses a qubit side channel.",
+      "clause": "quantum-memory-and-cptp",
+      "conclusion": "The two maps implement Bob’s local processing connected by an untouched memory wire, in the order prescribed by Eq. (5).",
+      "definitions": "MatrixMap is complex linear. The earlier IsCompletelyPositive definition requires positivity of kron φ id on each Fin n amplification. IsCPTP additionally preserves trace on every matrix.",
+      "dependencies": "Uses MatrixMap, kron, IsPositive, IsCompletelyPositive, trace and the finite matrix domains in LOSRConvertible.",
+      "hypotheses": "The pre-map runs from Fin 2 to Fin 2 × S, and the post-map from Fin 2 × S to Fin 2. LOSRConvertible requires both maps to be CPTP for each l.",
+      "nonvacuity": "The local maps admit identity processing with trivial memory. The upstream conversion uses a qubit memory with the CPTP conditions certified.",
+      "quantifiers": "Conversion chooses finite memory S and maps pre l and post l for every l. Complete positivity universally quantifies over every finite amplification n.",
+      "scope_and_credit": "The third and fourth explanatory bullets of Eq. (5), p. 8, and footnote 4 give the local pre- and post-processing stages and their quantum side channel.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equality includes zero and non-Hermitian matrices. Equality on density matrices determines a complex linear map on their complex linear span.",
+      "clause": "conversion-equality",
+      "conclusion": "This is map equality in Eq. (5), with real scalar action on complex matrices implementing the probability weights and with the memory unchanged between the local maps.",
+      "definitions": "The left side is I′ a′ x′ applied to ρ. The right side sums over l,a,x, with weights p l times q l a′ x a x′, composing post l after kron of source I a x and memory identity after pre l.",
+      "dependencies": "Uses MatrixMap tensor product, LinearMap.id on S, the finite sums and the two maps existentially chosen in LOSRConvertible.",
+      "hypotheses": "The preceding conjunctions require normalized probabilities, no retrocausation and CPTP local maps. The witness must be uniform over target branches and inputs.",
+      "nonvacuity": "The equality is operational convertibility and has actual instances, including the fixed conversion from π/3 to π/2 shown by the upstream declaration.",
+      "quantifiers": "After choosing the single existential conversion witness, the equality holds for every binary target a′,x′ and every complex qubit matrix ρ.",
+      "scope_and_credit": "Equation (5), §2.2, p. 8, defines the transformations directly. This target uses that expression independently of numerical SDP results.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The upper endpoint π/2 is included and zero excluded. Equal angles are covered by the weak inequality, and all intermediate real angles are quantified.",
+      "clause": "universal-angle-biconditional",
+      "conclusion": "Conversion from θ₁ to θ₂ holds if and only if θ₁ ≥ θ₂, preserving both implications, including the necessary direction overturned by the upstream counterexample.",
+      "definitions": "Set.Ioc 0 (Real.pi / 2) means strictly positive angles at most π/2. LOSRConvertible (assemblage θ₁) (assemblage θ₂) fixes the source and target in that order.",
+      "dependencies": "The proposition uses only the explicit assemblage and LOSRConvertible definitions, with no assumed ordering or numerical feasibility hypothesis.",
+      "hypotheses": "Both θ₁ and θ₂ must lie in the source interval. The family and the allowed conversion are exactly the preceding definitions.",
+      "nonvacuity": "The angles π/3 and π/2 satisfy both interval hypotheses and are strictly ordered. The fixed upstream conversion contradicts the necessary inequality.",
+      "quantifiers": "The claim universally quantifies two independent real angles and asserts the biconditional under both interval membership hypotheses.",
+      "scope_and_credit": "Conjecture 3 on p. 11 belongs to the four source authors. The TrureTuring result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 refutes the universal statement. Conjecture 4 is independent.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "4cb9410a51d8fefcf24875930460aa236e630673b1f6b2ee509df16e3a03c01b",
+  "repository": "lean4human/L4H-20261209-215040-0EA3-ZjawinSchmidHobanSainzLOSRRotationConjecture3",
+  "reviewer_operation": "site-review-gO89BhnpqZQSWCibhRh2GWLX_8tgS4xTBNMq6hLWNO4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I independently read arXiv:2209.10177v3, pp. 8, 10–11 and Appendix A.1, p. 28. The seven prerequisite clauses account for Bell input, binary family, controlled half-angle rotation, Pauli measurements and two partial traces, shared randomness, normalized non-retrocausal processing, CPTP memory and equality of transformed branches. The eighth covers both universally quantified angles, exact interval and entire biconditional of Conjecture 3. All excerpts and Lean fragments occur in the frozen source files, and both decoded language versions match the supplied formula-render record in notation and mathematical meaning. Original authorship and the subsequent fixed TrureTuring refutation have distinct reference coordinates.",
+  "source_digest": "9c889b9254fcf9435bdf5fedf5e6f92ee22fb2642141c5a6d18db729f0fb956d",
+  "target_id": "proposition"
+}

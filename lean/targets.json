@@ -24,6 +24,30 @@
           "value": "该猜想若成立，这一无限族的资源预序就由旋转角的通常大小次序完全决定。它检验对 Bob 的控制量子比特取偏迹之后，旋转角能否决定可转换性。"
         }
       },
+      "review": {
+        "boundary_cases": "Set.Ioc excludes zero and includes π/2, and weak inequality includes equal angles. Probabilities may have zero weights and the memory may have trivial dimension.",
+        "correspondence": {
+          "conclusion": "Conversion from θ₁ to θ₂ holds if and only if θ₁ is at least θ₂, in the direction and comparison stated by the paper.",
+          "correspondence": "Frozen README excerpts and corresponding Lean fragments anchor every obligation. Decoded bilingual formula strings match the frozen mathematics and the supplied KaTeX parsing record. The frozen file digest matches the review coordinates.",
+          "definitions": "The explicit complex linear maps reproduce the Bell input, controlled rotation, Bob trace, Alice measurement and trace, and the Eq. (5) LOSR conversion with probabilities and quantum memory.",
+          "hypotheses": "Both angles are real and satisfy 0 < θ ≤ π/2. The alphabets are binary. LOSR witnesses have normalized real probabilities, no retrocausation and CPTP pre/post maps with finite quantum memory.",
+          "reviewer": "site-review-gO89BhnpqZQSWCibhRh2GWLX_8tgS4xTBNMq6hLWNO4",
+          "scope": "The exact original Conjecture 3 is registered. Conjecture 4 and the two other rotation-axis variants occupy separate coordinates in p. 11.",
+          "source_statement": "Conjecture 3 on p. 11 applies to every pair of members of the y-rotation family R in Eq. (11), whose definitions are given on p. 10 in Eq. (10) and the displayed branch formula."
+        },
+        "dependencies": "Target imports Mathlib and locally defines the matrix map operations and all objects used by the claim. Solution.lean imports Target and the fixed TrureTuring module. Server and repository CI will check elaboration and proof validity.",
+        "domains": "Angles are real, the four classical indices belong to Fin 2, and the branches are complex linear maps on 2-by-2 matrices. Randomness and memory are finite.",
+        "evidence": {
+          "audit_sha256": "2c205647684f0b61b512d1ac4a889c124f408bd97f1a778b5db5fdae2fa76287",
+          "owner_pull_request": 1,
+          "proposal_sha256": "4cb9410a51d8fefcf24875930460aa236e630673b1f6b2ee509df16e3a03c01b"
+        },
+        "nonvacuity": "The interval contains π/3 and π/2, the Bell input and four branches are explicitly constructed, and the fixed upstream conversion uses finite shared randomness and qubit memory.",
+        "preparer": "site-publication-8c7391bcba80c2ba1bbc2b93fe79b406f3c7f3dd",
+        "reviewer": "site-review-gO89BhnpqZQSWCibhRh2GWLX_8tgS4xTBNMq6hLWNO4",
+        "source_sha256": "9c889b9254fcf9435bdf5fedf5e6f92ee22fb2642141c5a6d18db729f0fb956d",
+        "target_digest": "a3437a76949e938627734b850f4594cc03ecc70c4b06d8edc82ef2a52027491a"
+      },
       "source": {
         "authors": [
           "Beata Zjawin",
@@ -37,7 +61,7 @@
         "revision": "8c7391bcba80c2ba1bbc2b93fe79b406f3c7f3dd",
         "sha256": "9c889b9254fcf9435bdf5fedf5e6f92ee22fb2642141c5a6d18db729f0fb956d"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a3437a76949e938627734b850f4594cc03ecc70c4b06d8edc82ef2a52027491a"
     }
   }

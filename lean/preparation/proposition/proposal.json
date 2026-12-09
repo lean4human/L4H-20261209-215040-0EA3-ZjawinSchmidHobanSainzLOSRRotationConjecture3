@@ -1,0 +1,120 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $\\mathcal I^\\theta=\\{\\mathcal I^\\theta_{a|x}\\}_{a,x\\in\\{0,1\\}}$ be the qubit channel assemblage from §2.3.1, with $\\theta\\in(0,\\pi/2]$. Alice and Bob share $\\rho_{AB}=|\\phi\\rangle\\langle\\phi|$ for $|\\phi\\rangle=(|00\\rangle+|11\\rangle)/\\sqrt{2}$.",
+      "id": "bell-input-and-binary-family",
+      "lean_fragment": "abbrev ZjawinSchmidHobanSainz.QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ\n\ndef ZjawinSchmidHobanSainz.qubitX : ZjawinSchmidHobanSainz.QubitMatrix := !![0, 1; 1, 0]\n\ndef ZjawinSchmidHobanSainz.qubitZ : ZjawinSchmidHobanSainz.QubitMatrix := !![1, 0; 0, -1]\n\ndef ZjawinSchmidHobanSainz.bellCoefficients : ZjawinSchmidHobanSainz.QubitMatrix :=\n  !![1, 0; 0, 1]\n\nnoncomputable def ZjawinSchmidHobanSainz.bellVector : Fin 2 × Fin 2 → ℂ :=\n  fun ij => ZjawinSchmidHobanSainz.bellCoefficients ij.1 ij.2 / (Real.sqrt 2 : ℂ)\n\nnoncomputable def ZjawinSchmidHobanSainz.bellDensity :\n    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=\n  Matrix.vecMulVec ZjawinSchmidHobanSainz.bellVector (star ZjawinSchmidHobanSainz.bellVector)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "On Bob's control qubit $B$ and input qubit $B_{\\mathrm{in}}$, let\n$$\nU_\\theta=\\begin{pmatrix}\\cos(\\theta/2)&-\\sin(\\theta/2)\\\\ \\sin(\\theta/2)&\\cos(\\theta/2)\\end{pmatrix},\\qquad\nC_\\theta=|0\\rangle\\langle0|_B\\otimes I+|1\\rangle\\langle1|_B\\otimes U_\\theta.\n$$\nWrite $G_\\theta=I_A\\otimes C_\\theta$.",
+      "id": "controlled-y-rotation",
+      "lean_fragment": "noncomputable def ZjawinSchmidHobanSainz.rotationY (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  (Matrix.planeConformalMatrix (Real.cos (θ / 2) : ℂ) (Real.sin (θ / 2) : ℂ)\n    (by exact_mod_cast (Real.cos_sq_add_sin_sq (θ / 2)).trans_ne one_ne_zero)).val\n\n/-- Section 2.3.1, family (11): Bell input, controlled rotation, trace B, then measurement and trace A. -/\nnoncomputable def ZjawinSchmidHobanSainz.assemblage (θ : ℝ) : Assemblage := fun a x =>\n  { toFun := fun ρ =>\n      let gate := (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ controlled 1 (rotationY θ)\n      let joint := Matrix.reindex (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2))\n        (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2)) (bellDensity ⊗ₖ ρ)\n      let evolved := gate * joint * gate.conjTranspose\n      let reduced := partialTraceRight (evolved.submatrix\n        (fun p : (Fin 2 × Fin 2) × Fin 2 => (p.1.1, (p.2, p.1.2)))\n        (fun p : (Fin 2 × Fin 2) × Fin 2 => (p.1.1, (p.2, p.1.2))))\n      partialTraceLeft ((chshAlice x a ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * reduced)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Alice uses $M_{a|0}=(I+(-1)^a\\sigma_z)/2$ and $M_{a|1}=(I+(-1)^a\\sigma_x)/2$, with $\\sigma_z$ and $\\sigma_x$ the Pauli matrices. The branches are\n$$\n\\mathcal I^\\theta_{a|x}(X)=\\operatorname{Tr}_A\\!\\left[(M_{a|x}\\otimes I_{B_{\\mathrm{out}}})\\operatorname{Tr}_B\\!\\left(G_\\theta(\\rho_{AB}\\otimes X)G_\\theta^\\dagger\\right)\\right].\n$$",
+      "id": "measurements-and-branch-map",
+      "lean_fragment": "let gate := (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ controlled 1 (rotationY θ)\n      let joint := Matrix.reindex (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2))\n        (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2)) (bellDensity ⊗ₖ ρ)\n      let evolved := gate * joint * gate.conjTranspose\n      let reduced := partialTraceRight (evolved.submatrix\n        (fun p : (Fin 2 × Fin 2) × Fin 2 => (p.1.1, (p.2, p.1.2)))\n        (fun p : (Fin 2 × Fin 2) × Fin 2 => (p.1.1, (p.2, p.1.2))))\n      partialTraceLeft ((chshAlice x a ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * reduced)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a source assemblage $\\mathcal I$ and a target $\\mathcal J$, choose a finite shared random variable $\\lambda$ with distribution $p_\\lambda$, and for each $\\lambda$ a conditional distribution $q_\\lambda(a',x\\mid a,x')$ on $(a',x)$ given $(a,x')$.",
+      "id": "shared-randomness",
+      "lean_fragment": "∃ (Λ S : Type) (fΛ : Fintype Λ) (fS : Fintype S) (dS : DecidableEq S),\n    letI := fΛ\n    letI := fS\n    letI := dS\n    ∃ (p : Λ → ℝ) (q : Λ → Fin 2 → Fin 2 → Fin 2 → Fin 2 → ℝ)\n      (pre : Λ → MatrixMap (Fin 2) (Fin 2 × S) ℂ)\n      (post : Λ → MatrixMap (Fin 2 × S) (Fin 2) ℂ),\n      (∀ l, 0 ≤ p l) ∧ (∑ l, p l) = 1 ∧\n      (∀ l a' x a x', 0 ≤ q l a' x a x') ∧\n      (∀ l a x', ∑ a', ∑ x, q l a' x a x' = 1) ∧\n      (∀ l x x' a₁ a₂, ∑ a', q l a' x a₁ x' = ∑ a', q l a' x a₂ x') ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "and for each $\\lambda$ a conditional distribution $q_\\lambda(a',x\\mid a,x')$ on $(a',x)$ given $(a,x')$. Its marginal $\\sum_{a'}q_\\lambda(a',x\\mid a,x')$ is independent of $a$.",
+      "id": "causal-classical-processing",
+      "lean_fragment": "(∀ l a' x a x', 0 ≤ q l a' x a x') ∧\n      (∀ l a x', ∑ a', ∑ x, q l a' x a x' = 1) ∧\n      (∀ l x x' a₁ a₂, ∑ a', q l a' x a₁ x' = ∑ a', q l a' x a₂ x') ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Bob chooses a finite-dimensional quantum memory $S$ and two completely positive trace-preserving maps for each $\\lambda$, a pre-processing map $E_\\lambda$ from the new input qubit to the old input qubit with memory $S$, and a post-processing map $F_\\lambda$ from the old output qubit with memory $S$ to the new output qubit.",
+      "id": "quantum-memory-and-cptp",
+      "lean_fragment": "def ZjawinSchmidHobanSainz.IsCPTP {A B : Type} [Fintype A] [DecidableEq A] [Fintype B]\n    (φ : MatrixMap A B ℂ) : Prop :=\n  ZjawinSchmidHobanSainz.IsCompletelyPositive φ ∧ ∀ X, (φ X).trace = X.trace",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Conversion means\n$$\n\\mathcal J_{a'|x'}(X)=\\sum_{\\lambda,a,x}p_\\lambda q_\\lambda(a',x\\mid a,x')F_\\lambda\\!\\left((\\mathcal I_{a|x}\\otimes\\mathrm{id}_S)(E_\\lambda(X))\\right)\n$$\nfor every $a',x'\\in\\{0,1\\}$ and every complex $2\\times2$ matrix $X$.",
+      "id": "conversion-equality",
+      "lean_fragment": "∀ a' x' ρ, I' a' x' ρ = ∑ l, ∑ a, ∑ x,\n        (p l * q l a' x a x') •\n          post l (ZjawinSchmidHobanSainz.kron (I a x) (LinearMap.id : MatrixMap S S ℂ) (pre l ρ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every pair $\\theta_1,\\theta_2\\in(0,\\pi/2]$, is conversion from $\\mathcal I^{\\theta_1}$ to $\\mathcal I^{\\theta_2}$ by local operations and shared randomness (LOSR) possible if and only if $\\theta_1\\ge\\theta_2$?",
+      "id": "universal-angle-biconditional",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ θ₁ θ₂ : ℝ, θ₁ ∈ Set.Ioc 0 (Real.pi / 2) → θ₂ ∈ Set.Ioc 0 (Real.pi / 2) →\n    (LOSRConvertible (assemblage θ₁) (assemblage θ₂) ↔ θ₁ ≥ θ₂)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-8c7391bcba80c2ba1bbc2b93fe79b406f3c7f3dd",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition formalizes the entire angle biconditional using the specified Bell-state construction, Pauli measurements, two partial traces, and LOSR conversion with quantum memory.",
+      "credit": "Beata Zjawin, David Schmid, Matty J. Hoban and Ana Belén Sainz posed Conjecture 3 in The resource theory of nonclassicality of channel assemblages, arXiv:2209.10177v3, p. 11 (2023). TrureTuring result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 gives a later formal refutation.",
+      "motivation": "An angle ordering would describe the resource preorder of this infinite family by ordinary comparison of real rotation angles, testing the nonclassicality retained after discarding the control qubit.",
+      "statement": "Let $\\mathcal I^\\theta=\\{\\mathcal I^\\theta_{a|x}\\}_{a,x\\in\\{0,1\\}}$ be the qubit channel assemblage from §2.3.1, with $\\theta\\in(0,\\pi/2]$. Alice and Bob share $\\rho_{AB}=|\\phi\\rangle\\langle\\phi|$ for $|\\phi\\rangle=(|00\\rangle+|11\\rangle)/\\sqrt{2}$. On Bob's control qubit $B$ and input qubit $B_{\\mathrm{in}}$, let\n$$\nU_\\theta=\\begin{pmatrix}\\cos(\\theta/2)&-\\sin(\\theta/2)\\\\ \\sin(\\theta/2)&\\cos(\\theta/2)\\end{pmatrix},\\qquad\nC_\\theta=|0\\rangle\\langle0|_B\\otimes I+|1\\rangle\\langle1|_B\\otimes U_\\theta.\n$$\nWrite $G_\\theta=I_A\\otimes C_\\theta$. Alice uses $M_{a|0}=(I+(-1)^a\\sigma_z)/2$ and $M_{a|1}=(I+(-1)^a\\sigma_x)/2$, with $\\sigma_z$ and $\\sigma_x$ the Pauli matrices. The branches are\n$$\n\\mathcal I^\\theta_{a|x}(X)=\\operatorname{Tr}_A\\!\\left[(M_{a|x}\\otimes I_{B_{\\mathrm{out}}})\\operatorname{Tr}_B\\!\\left(G_\\theta(\\rho_{AB}\\otimes X)G_\\theta^\\dagger\\right)\\right].\n$$\nFor every pair $\\theta_1,\\theta_2\\in(0,\\pi/2]$, is conversion from $\\mathcal I^{\\theta_1}$ to $\\mathcal I^{\\theta_2}$ by local operations and shared randomness (LOSR) possible if and only if $\\theta_1\\ge\\theta_2$?",
+      "title": "Zjawin–Schmid–Hoban–Sainz Conjecture 3 on LOSR conversion of controlled-rotation channel assemblages"
+    },
+    "zh": {
+      "contribution": "冻结命题按论文式 (5)、式 (10) 及式 (11) 的构造，保留贝尔态、受控旋转、泡利测量、两次偏迹以及含量子旁路的 LOSR 规则，并完整表达任意两个合法角度的双条件。",
+      "credit": "Beata Zjawin、David Schmid、Matty J. Hoban 与 Ana Belén Sainz 在《The resource theory of nonclassicality of channel assemblages》2023 年 arXiv:2209.10177v3 第 11 页提出猜想 3。TrureTuring 固定提交 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5 的 result 给出该猜想的形式化否证。",
+      "motivation": "如果受控旋转的角度能够完全决定信道组之间的 LOSR 可转换性，这一无限族的资源预序就可以通过实数角度的大小比较来描述。",
+      "statement": "设 $\\mathcal I^\\theta=\\{\\mathcal I^\\theta_{a|x}\\}_{a,x\\in\\{0,1\\}}$ 为论文 §2.3.1 定义的量子比特信道组，其中 $\\theta\\in(0,\\pi/2]$。Alice 与 Bob 共享贝尔态 $\\rho_{AB}=|\\phi\\rangle\\langle\\phi|$，其中 $|\\phi\\rangle=(|00\\rangle+|11\\rangle)/\\sqrt{2}$。Bob 以量子比特 $B$ 为控制，对输入量子比特 $B_{\\mathrm{in}}$ 作受控旋转。令\n$$\nU_\\theta=\\begin{pmatrix}\\cos(\\theta/2)&-\\sin(\\theta/2)\\\\ \\sin(\\theta/2)&\\cos(\\theta/2)\\end{pmatrix},\\qquad\nC_\\theta=|0\\rangle\\langle0|_B\\otimes I+|1\\rangle\\langle1|_B\\otimes U_\\theta.\n$$\n记 $G_\\theta=I_A\\otimes C_\\theta$。Alice 的测量效应为 $M_{a|0}=(I+(-1)^a\\sigma_z)/2$ 和 $M_{a|1}=(I+(-1)^a\\sigma_x)/2$，其中 $\\sigma_z$ 与 $\\sigma_x$ 是泡利矩阵。信道组的各分支为\n$$\n\\mathcal I^\\theta_{a|x}(X)=\\operatorname{Tr}_A\\!\\left[(M_{a|x}\\otimes I_{B_{\\mathrm{out}}})\\operatorname{Tr}_B\\!\\left(G_\\theta(\\rho_{AB}\\otimes X)G_\\theta^\\dagger\\right)\\right].\n$$\n对任意 $\\theta_1,\\theta_2\\in(0,\\pi/2]$，能否通过局域操作与共享随机性（LOSR）将 $\\mathcal I^{\\theta_1}$ 转换为 $\\mathcal I^{\\theta_2}$，当且仅当 $\\theta_1\\ge\\theta_2$？",
+      "title": "Zjawin、Schmid、Hoban 与 Sainz 的猜想 3：受控旋转信道组的 LOSR 转换"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-215040-0EA3-ZjawinSchmidHobanSainzLOSRRotationConjecture3",
+  "review_scope": {
+    "boundary_cases": "Set.Ioc excludes zero and includes π/2, and weak inequality includes equal angles. Probabilities may have zero weights and the memory may have trivial dimension.",
+    "correspondence": {
+      "conclusion": "Conversion from θ₁ to θ₂ holds if and only if θ₁ is at least θ₂, in the direction and comparison stated by the paper.",
+      "correspondence": "Frozen README excerpts and corresponding Lean fragments anchor every obligation. Decoded bilingual formula strings match the frozen mathematics and the supplied KaTeX parsing record. The frozen file digest matches the review coordinates.",
+      "definitions": "The explicit complex linear maps reproduce the Bell input, controlled rotation, Bob trace, Alice measurement and trace, and the Eq. (5) LOSR conversion with probabilities and quantum memory.",
+      "hypotheses": "Both angles are real and satisfy 0 < θ ≤ π/2. The alphabets are binary. LOSR witnesses have normalized real probabilities, no retrocausation and CPTP pre/post maps with finite quantum memory.",
+      "reviewer": "site-review-gO89BhnpqZQSWCibhRh2GWLX_8tgS4xTBNMq6hLWNO4",
+      "scope": "The exact original Conjecture 3 is registered. Conjecture 4 and the two other rotation-axis variants occupy separate coordinates in p. 11.",
+      "source_statement": "Conjecture 3 on p. 11 applies to every pair of members of the y-rotation family R in Eq. (11), whose definitions are given on p. 10 in Eq. (10) and the displayed branch formula."
+    },
+    "dependencies": "Target imports Mathlib and locally defines the matrix map operations and all objects used by the claim. Solution.lean imports Target and the fixed TrureTuring module. Server and repository CI will check elaboration and proof validity.",
+    "domains": "Angles are real, the four classical indices belong to Fin 2, and the branches are complex linear maps on 2-by-2 matrices. Randomness and memory are finite.",
+    "nonvacuity": "The interval contains π/3 and π/2, the Bell input and four branches are explicitly constructed, and the fixed upstream conversion uses finite shared randomness and qubit memory.",
+    "preparer": "site-publication-8c7391bcba80c2ba1bbc2b93fe79b406f3c7f3dd",
+    "reviewer": "site-review-gO89BhnpqZQSWCibhRh2GWLX_8tgS4xTBNMq6hLWNO4",
+    "source_sha256": "9c889b9254fcf9435bdf5fedf5e6f92ee22fb2642141c5a6d18db729f0fb956d",
+    "target_digest": "a3437a76949e938627734b850f4594cc03ecc70c4b06d8edc82ef2a52027491a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Beata Zjawin",
+      "David Schmid",
+      "Matty J. Hoban",
+      "Ana Belén Sainz"
+    ],
+    "locator": "arXiv:2209.10177v3, §2.3.1, Conjecture 3, p. 11. The controlled y rotation and the family are on p. 10, Eq. (10) and display (11). The LOSR rule is on p. 8, §2.2, Eq. (5).",
+    "path": "README.md",
+    "prior_credit": "The paper poses Conjecture 3 after reporting SDP observations for sampled angles. TrureTuring refutes the complete universal biconditional in D5.S3.Quantum.QuantumChannels.ChannelAssemblageLOSRRefutation.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+    "revision": "8c7391bcba80c2ba1bbc2b93fe79b406f3c7f3dd",
+    "sha256": "9c889b9254fcf9435bdf5fedf5e6f92ee22fb2642141c5a6d18db729f0fb956d"
+  },
+  "source_digest": "9c889b9254fcf9435bdf5fedf5e6f92ee22fb2642141c5a6d18db729f0fb956d",
+  "sources": {
+    "README.md": {
+      "sha256": "9c889b9254fcf9435bdf5fedf5e6f92ee22fb2642141c5a6d18db729f0fb956d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators Kronecker Matrix ComplexOrder MatrixOrder\n\nabbrev ZjawinSchmidHobanSainz.MatrixMap (A B R : Type*) [Semiring R] :=\n  Matrix A A R →ₗ[R] Matrix B B R\n\n/-- Tensor product of matrix maps, in the standard product basis.\n\nThe basis construction follows Physlib's MatrixMap.kron (Apache-2.0,\n6a09b2d1761a0d4430083045a247eb121d8da260), as adapted in the pinned\nTrureTuring FiniteKrausChannel module. -/\nnoncomputable def ZjawinSchmidHobanSainz.kron\n    {A B C D R : Type*} [Fintype A] [DecidableEq A] [Fintype B] [Fintype C]\n    [Fintype D] [DecidableEq C] [CommSemiring R]\n    (M₁ : ZjawinSchmidHobanSainz.MatrixMap A B R)\n    (M₂ : ZjawinSchmidHobanSainz.MatrixMap C D R) :\n    ZjawinSchmidHobanSainz.MatrixMap (A × C) (B × D) R :=\n  let h₁ := LinearMap.toMatrix\n    (Module.Basis.tensorProduct (Matrix.stdBasis R A A) (Matrix.stdBasis R C C))\n    (Module.Basis.tensorProduct (Matrix.stdBasis R B B) (Matrix.stdBasis R D D))\n    (TensorProduct.map M₁ M₂)\n  let r₁ := Equiv.prodProdProdComm B B D D\n  let r₂ := Equiv.prodProdProdComm A A C C\n  let h₂ := Matrix.reindex r₁ r₂ h₁\n  Matrix.toLin (Matrix.stdBasis R (A × C) (A × C)) (Matrix.stdBasis R (B × D) (B × D)) h₂\n\ndef ZjawinSchmidHobanSainz.IsPositive\n    {A B R : Type*} [Fintype A] [Fintype B] [RCLike R]\n    (M : ZjawinSchmidHobanSainz.MatrixMap A B R) : Prop :=\n  ∀ ⦃x⦄, x.PosSemidef → (M x).PosSemidef\n\ndef ZjawinSchmidHobanSainz.IsCompletelyPositive\n    {A B R : Type*} [Fintype A] [DecidableEq A] [Fintype B] [RCLike R]\n    (M : ZjawinSchmidHobanSainz.MatrixMap A B R) : Prop :=\n  ∀ n : ℕ, ZjawinSchmidHobanSainz.IsPositive\n    (ZjawinSchmidHobanSainz.kron M\n      (LinearMap.id : ZjawinSchmidHobanSainz.MatrixMap (Fin n) (Fin n) R))\n\nabbrev ZjawinSchmidHobanSainz.QubitMatrix := Matrix (Fin 2) (Fin 2) ℂ\n\ndef ZjawinSchmidHobanSainz.qubitX : ZjawinSchmidHobanSainz.QubitMatrix := !![0, 1; 1, 0]\n\ndef ZjawinSchmidHobanSainz.qubitZ : ZjawinSchmidHobanSainz.QubitMatrix := !![1, 0; 0, -1]\n\ndef ZjawinSchmidHobanSainz.bellCoefficients : ZjawinSchmidHobanSainz.QubitMatrix :=\n  !![1, 0; 0, 1]\n\nnoncomputable def ZjawinSchmidHobanSainz.bellVector : Fin 2 × Fin 2 → ℂ :=\n  fun ij => ZjawinSchmidHobanSainz.bellCoefficients ij.1 ij.2 / (Real.sqrt 2 : ℂ)\n\nnoncomputable def ZjawinSchmidHobanSainz.bellDensity :\n    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=\n  Matrix.vecMulVec ZjawinSchmidHobanSainz.bellVector (star ZjawinSchmidHobanSainz.bellVector)\n\nnoncomputable def ZjawinSchmidHobanSainz.chshAlice (x a : Fin 2) :\n    ZjawinSchmidHobanSainz.QubitMatrix :=\n  (1 / 2 : ℂ) • (1 + (if a = 0 then 1 else -1 : ℂ) •\n    (if x = 0 then ZjawinSchmidHobanSainz.qubitZ else ZjawinSchmidHobanSainz.qubitX))\n\nnoncomputable def ZjawinSchmidHobanSainz.controlled\n    (Q P : ZjawinSchmidHobanSainz.QubitMatrix) :\n    Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=\n  (Matrix.blockDiagonal ![Q, P]).submatrix Prod.swap Prod.swap\n\nnoncomputable def ZjawinSchmidHobanSainz.partialTraceLeft {A B : Type*} [Fintype A]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix B B ℂ :=\n  fun b d => ∑ a, joint (a, b) (a, d)\n\nnoncomputable def ZjawinSchmidHobanSainz.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)\n\nopen ZjawinSchmidHobanSainz\n\nprivate theorem zshs_partialTraceLeft_add {A B : Type*} [Fintype A]\n    (X Y : Matrix (A × B) (A × B) ℂ) :\n    partialTraceLeft (X + Y) = partialTraceLeft X + partialTraceLeft Y := by\n  ext i j\n  simp [partialTraceLeft, Finset.sum_add_distrib]\n\nprivate theorem zshs_partialTraceRight_add {A B : Type*} [Fintype B]\n    (X Y : Matrix (A × B) (A × B) ℂ) :\n    partialTraceRight (X + Y) = partialTraceRight X + partialTraceRight Y := by\n  ext i j\n  simp [partialTraceRight, Finset.sum_add_distrib]\n\nprivate theorem zshs_partialTraceRight_smul\n    {S A B : Type*} [DistribSMul S ℂ] [Fintype B]\n    (c : S) (X : Matrix (A × B) (A × B) ℂ) :\n    partialTraceRight (c • X) = c • partialTraceRight X := by\n  ext i j\n  simp [partialTraceRight, Finset.smul_sum]\n\n/-- Complete positivity at all finite amplifications, and trace preservation on all matrices. -/\ndef ZjawinSchmidHobanSainz.IsCPTP {A B : Type} [Fintype A] [DecidableEq A] [Fintype B]\n    (φ : MatrixMap A B ℂ) : Prop :=\n  ZjawinSchmidHobanSainz.IsCompletelyPositive φ ∧ ∀ X, (φ X).trace = X.trace\n\nabbrev ZjawinSchmidHobanSainz.Assemblage := Fin 2 → Fin 2 → MatrixMap (Fin 2) (Fin 2) ℂ\n\n/-- Rotation around the y axis, with the source's half-angle convention. -/\nnoncomputable def ZjawinSchmidHobanSainz.rotationY (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=\n  (Matrix.planeConformalMatrix (Real.cos (θ / 2) : ℂ) (Real.sin (θ / 2) : ℂ)\n    (by exact_mod_cast (Real.cos_sq_add_sin_sq (θ / 2)).trans_ne one_ne_zero)).val\n\n/-- Section 2.3.1, family (11): Bell input, controlled rotation, trace B, then measurement and trace A. -/\nnoncomputable def ZjawinSchmidHobanSainz.assemblage (θ : ℝ) : Assemblage := fun a x =>\n  { toFun := fun ρ =>\n      let gate := (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ controlled 1 (rotationY θ)\n      let joint := Matrix.reindex (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2))\n        (Equiv.prodAssoc (Fin 2) (Fin 2) (Fin 2)) (bellDensity ⊗ₖ ρ)\n      let evolved := gate * joint * gate.conjTranspose\n      let reduced := partialTraceRight (evolved.submatrix\n        (fun p : (Fin 2 × Fin 2) × Fin 2 => (p.1.1, (p.2, p.1.2)))\n        (fun p : (Fin 2 × Fin 2) × Fin 2 => (p.1.1, (p.2, p.1.2))))\n      partialTraceLeft ((chshAlice x a ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * reduced)\n    map_add' := by\n      intro ρ σ\n      dsimp only\n      simp only [Matrix.kronecker_add, Matrix.reindex_apply, Matrix.submatrix_add,\n        Pi.add_apply, Matrix.mul_add, Matrix.add_mul, zshs_partialTraceRight_add,\n        zshs_partialTraceLeft_add]\n    map_smul' := by\n      intro z ρ\n      dsimp only\n      simp only [RingHom.id_apply, Matrix.kronecker_smul, Matrix.reindex_apply,\n        Matrix.submatrix_smul, Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul,\n        zshs_partialTraceRight_smul]\n      ext i j\n      unfold partialTraceLeft\n      exact (Finset.mul_sum _ _ _).symm }\n\n/-- Section 2.2, Equation (5), including shared randomness, no retrocausation and memory. -/\ndef ZjawinSchmidHobanSainz.LOSRConvertible (I I' : Assemblage) : Prop :=\n  ∃ (Λ S : Type) (fΛ : Fintype Λ) (fS : Fintype S) (dS : DecidableEq S),\n    letI := fΛ\n    letI := fS\n    letI := dS\n    ∃ (p : Λ → ℝ) (q : Λ → Fin 2 → Fin 2 → Fin 2 → Fin 2 → ℝ)\n      (pre : Λ → MatrixMap (Fin 2) (Fin 2 × S) ℂ)\n      (post : Λ → MatrixMap (Fin 2 × S) (Fin 2) ℂ),\n      (∀ l, 0 ≤ p l) ∧ (∑ l, p l) = 1 ∧\n      (∀ l a' x a x', 0 ≤ q l a' x a x') ∧\n      (∀ l a x', ∑ a', ∑ x, q l a' x a x' = 1) ∧\n      (∀ l x x' a₁ a₂, ∑ a', q l a' x a₁ x' = ∑ a', q l a' x a₂ x') ∧\n      (∀ l, IsCPTP (pre l)) ∧ (∀ l, IsCPTP (post l)) ∧\n      ∀ a' x' ρ, I' a' x' ρ = ∑ l, ∑ a, ∑ x,\n        (p l * q l a' x a x') •\n          post l (ZjawinSchmidHobanSainz.kron (I a x) (LinearMap.id : MatrixMap S S ℂ) (pre l ρ))\n\n/-- Zjawin–Schmid–Hoban–Sainz Conjecture 3, for the literal family and LOSR formula. -/\ndef wishpool_target_prop : Prop :=\n  ∀ θ₁ θ₂ : ℝ, θ₁ ∈ Set.Ioc 0 (Real.pi / 2) → θ₂ ∈ Set.Ioc 0 (Real.pi / 2) →\n    (LOSRConvertible (assemblage θ₁) (assemblage θ₂) ↔ θ₁ ≥ θ₂)\n",
+    "state": "preparing",
+    "target_digest": "a3437a76949e938627734b850f4594cc03ecc70c4b06d8edc82ef2a52027491a"
+  },
+  "target_id": "proposition"
+}
