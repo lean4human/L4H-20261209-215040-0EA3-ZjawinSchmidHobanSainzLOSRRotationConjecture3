@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-215040-0EA3-ZjawinSchmidHobanSainzLOSRRotationConjecture3",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $\\mathcal I^\\theta=\\{\\mathcal I^\\theta_{a|x}\\}_{a,x\\in\\{0,1\\}}$ be the qubit channel assemblage from §2.3.1, with $\\theta\\in(0,\\pi/2]$. Alice and Bob share $\\rho_{AB}=|\\phi\\rangle\\langle\\phi|$ for $|\\phi\\rangle=(|00\\rangle+|11\\rangle)/\\sqrt{2}$. On Bob's control qubit $B$ and input qubit $B_{\\mathrm{in}}$, let\n$$\nU_\\theta=\\begin{pmatrix}\\cos(\\theta/2)&-\\sin(\\theta/2)\\\\ \\sin(\\theta/2)&\\cos(\\theta/2)\\end{pmatrix},\\qquad\nC_\\theta=|0\\rangle\\langle0|_B\\otimes I+|1\\rangle\\langle1|_B\\otimes U_\\theta.\n$$\nWrite $G_\\theta=I_A\\otimes C_\\theta$. Alice uses $M_{a|0}=(I+(-1)^a\\sigma_z)/2$ and $M_{a|1}=(I+(-1)^a\\sigma_x)/2$, with $\\sigma_z$ and $\\sigma_x$ the Pauli matrices. The branches are\n$$\n\\mathcal I^\\theta_{a|x}(X)=\\operatorname{Tr}_A\\!\\left[(M_{a|x}\\otimes I_{B_{\\mathrm{out}}})\\operatorname{Tr}_B\\!\\left(G_\\theta(\\rho_{AB}\\otimes X)G_\\theta^\\dagger\\right)\\right].\n$$\nFor every pair $\\theta_1,\\theta_2\\in(0,\\pi/2]$, is conversion from $\\mathcal I^{\\theta_1}$ to $\\mathcal I^{\\theta_2}$ by local operations and shared randomness (LOSR) possible if and only if $\\theta_1\\ge\\theta_2$?",
+          "title": "Zjawin–Schmid–Hoban–Sainz Conjecture 3 on LOSR conversion of controlled-rotation channel assemblages",
+          "value": "The conjecture would identify the resource preorder of this infinite family with the ordinary order of its rotation angles. It is a test of what the angle predicts once Bob's control qubit is traced out."
+        },
+        "zh": {
+          "statement": "设 $\\mathcal I^\\theta=\\{\\mathcal I^\\theta_{a|x}\\}_{a,x\\in\\{0,1\\}}$ 为论文 §2.3.1 定义的量子比特信道组，其中 $\\theta\\in(0,\\pi/2]$。Alice 与 Bob 共享贝尔态 $\\rho_{AB}=|\\phi\\rangle\\langle\\phi|$，其中 $|\\phi\\rangle=(|00\\rangle+|11\\rangle)/\\sqrt{2}$。Bob 以量子比特 $B$ 为控制，对输入量子比特 $B_{\\mathrm{in}}$ 作受控旋转。令\n$$\nU_\\theta=\\begin{pmatrix}\\cos(\\theta/2)&-\\sin(\\theta/2)\\\\ \\sin(\\theta/2)&\\cos(\\theta/2)\\end{pmatrix},\\qquad\nC_\\theta=|0\\rangle\\langle0|_B\\otimes I+|1\\rangle\\langle1|_B\\otimes U_\\theta.\n$$\n记 $G_\\theta=I_A\\otimes C_\\theta$。Alice 的测量效应为 $M_{a|0}=(I+(-1)^a\\sigma_z)/2$ 和 $M_{a|1}=(I+(-1)^a\\sigma_x)/2$，其中 $\\sigma_z$ 与 $\\sigma_x$ 是泡利矩阵。信道组的各分支为\n$$\n\\mathcal I^\\theta_{a|x}(X)=\\operatorname{Tr}_A\\!\\left[(M_{a|x}\\otimes I_{B_{\\mathrm{out}}})\\operatorname{Tr}_B\\!\\left(G_\\theta(\\rho_{AB}\\otimes X)G_\\theta^\\dagger\\right)\\right].\n$$\n对任意 $\\theta_1,\\theta_2\\in(0,\\pi/2]$，能否通过局域操作与共享随机性（LOSR）将 $\\mathcal I^{\\theta_1}$ 转换为 $\\mathcal I^{\\theta_2}$，当且仅当 $\\theta_1\\ge\\theta_2$？",
+          "title": "Zjawin、Schmid、Hoban 与 Sainz 的猜想 3：受控旋转信道组的 LOSR 转换",
+          "value": "该猜想若成立，这一无限族的资源预序就由旋转角的通常大小次序完全决定。它检验对 Bob 的控制量子比特取偏迹之后，旋转角能否决定可转换性。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Beata Zjawin",
+          "David Schmid",
+          "Matty J. Hoban",
+          "Ana Belén Sainz"
+        ],
+        "locator": "arXiv:2209.10177v3, §2.3.1, Conjecture 3, p. 11. The controlled y rotation and the family are on p. 10, Eq. (10) and display (11). The LOSR rule is on p. 8, §2.2, Eq. (5).",
+        "path": "README.md",
+        "prior_credit": "The paper poses Conjecture 3 after reporting SDP observations for sampled angles. TrureTuring refutes the complete universal biconditional in D5.S3.Quantum.QuantumChannels.ChannelAssemblageLOSRRefutation.result at 0bfd2147cbda680ea2e9b4872abf86ad8ca7d1e5.",
+        "revision": "8c7391bcba80c2ba1bbc2b93fe79b406f3c7f3dd",
+        "sha256": "9c889b9254fcf9435bdf5fedf5e6f92ee22fb2642141c5a6d18db729f0fb956d"
+      },
+      "state": "preparing",
+      "target_digest": "a3437a76949e938627734b850f4594cc03ecc70c4b06d8edc82ef2a52027491a"
+    }
+  }
 }
